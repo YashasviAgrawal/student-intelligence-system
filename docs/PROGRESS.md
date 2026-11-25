@@ -9,7 +9,7 @@ Update this file in the same commit as the work it describes.
 
 | # | Module | Status | Notes |
 |---|---|---|---|
-| M01 | Foundation, Design System & Access | ⏳ | |
+| M01 | Foundation, Design System & Access | ✅ | Auth, RBAC proxy, UI kit, 3 shells, PWA manifests |
 | M02 | Curriculum & Board Blueprint | ⏳ | |
 | M03 | Student Profile, Onboarding & Targets | ⏳ | |
 | M04 | Academic Records | ⏳ | |
@@ -24,6 +24,18 @@ Update this file in the same commit as the work it describes.
 
 Newest first.
 
+### 2026-11-25: M01 Foundation, Design System & Access ✅
+- ✅ Design tokens (light/dark) in `globals.css`: brand indigo, status colors (strong/average/weak), validated subject palette, shadows, motion, aurora hero surface
+- ✅ Fonts: Geist Sans/Mono (UI, numbers) + Instrument Serif (display accents), all bundled locally
+- ✅ UI kit (`components/ui`): Button, Card, Badge, Input/Textarea/Select/Field, ChoiceGroup, Dialog, bottom Sheet, Menu, Tooltip, Tabs, Avatar, ProgressBar, Skeleton, EmptyState, Stat
+- ✅ Charts: Ring (with target tick), Sparkline
+- ✅ Drizzle + libSQL client, `users` schema, migration `0000_m01_users`, migrate/seed/reset scripts
+- ✅ Auth: bcrypt passwords, signed JWT cookie (jose), Data Access Layer (`requireUser(role)`), `proxy.ts` role routing
+- ✅ Login screen with brand story panel and one-tap demo accounts
+- ✅ Admin shell (sidebar, search, theme toggle, user menu), Mobile shell (bottom tabs, safe areas, app bar) for student + mentor
+- ✅ PWA manifests for student and mentor apps
+- ✅ Seed: 1 admin, 3 mentors, 12 students (password `demo1234`)
+
 ### 2026-11-25: Project planning
 - ✅ Analysed the handwritten notes and resolved their open questions (see PLAN §1)
 - ✅ Wrote `docs/PLAN.md`: architecture, data model, scoring rules, design system, 10 modules with checklists
@@ -32,7 +44,8 @@ Newest first.
 
 ## Pending / next up
 
-- M01 Foundation
+- M02 Curriculum & Board Blueprint
+- PNG app icons (192/512/maskable) for the PWA manifests
 
 ## Decisions log
 
