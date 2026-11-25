@@ -381,7 +381,10 @@ export function analyze(input: EngineInput): AnalysisReport {
           kind: "weak_chapters",
           tone: "negative",
           title: assessedWeak.length > 1 ? "Specific chapters are dragging it down" : `${assessedWeak[0].name} is the weak spot`,
-          evidence: assessedWeak.map((c) => `${c.name} ${Math.round(c.mastery)}% (${c.weightage} marks)`).join(" · "),
+          evidence:
+            assessedWeak.length > 1
+              ? assessedWeak.map((c) => `${c.name} ${Math.round(c.mastery)}% (${c.weightage} marks)`).join(" · ")
+              : `${Math.round(assessedWeak[0].mastery)}% mastery on a ${assessedWeak[0].weightage}-mark chapter.`,
           weight: 0.95,
         });
       }
@@ -477,7 +480,7 @@ export function analyze(input: EngineInput): AnalysisReport {
   }
   if (priority.fix_first.length >= 3) {
     const marks = r1(priority.fix_first.reduce((n, c) => n + c.marksAtRisk, 0));
-    swot.threats.push({ title: `${priority.fix_first.length} high-weight chapters below 65%`, detail: `About ${marks} board marks at risk if these aren't fixed before revision season.` });
+    swot.threats.push({ title: `${priority.fix_first.length} heavy chapters below 65% mastery`, detail: `About ${marks} board marks at risk if these aren't fixed before revision season.` });
   }
   const em = subjects.reduce((acc, s) => {
     for (const k of Object.keys(acc) as (keyof typeof acc)[]) acc[k] += s.errorMix[k];

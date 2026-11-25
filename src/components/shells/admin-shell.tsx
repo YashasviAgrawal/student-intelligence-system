@@ -64,7 +64,7 @@ export function AdminShell({ userSlot, children }: { userSlot: React.ReactNode; 
   return (
     <div className="min-h-dvh bg-canvas">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] border-r border-border bg-muted/40 lg:block">
+      <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-[248px] border-r border-border bg-muted/40 lg:block">
         {sidebar}
       </aside>
 
@@ -85,8 +85,8 @@ export function AdminShell({ userSlot, children }: { userSlot: React.ReactNode; 
         </div>
       )}
 
-      <div className="lg:pl-[248px]">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border bg-canvas/80 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+      <div className="lg:pl-[248px] print:pl-0">
+        <header className="no-print sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border bg-canvas/80 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
           <button
             onClick={() => setOpen(true)}
             className="grid size-9 place-items-center rounded-[10px] text-muted-foreground hover:bg-muted lg:hidden"

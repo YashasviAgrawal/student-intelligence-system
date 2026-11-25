@@ -377,3 +377,29 @@
 .range:focus-visible::-webkit-slider-thumb {
   box-shadow: 0 0 0 4px oklch(0.51 0.21 277 / 0.25), 0 4px 12px -2px hsl(var(--shadow-color) / 0.25);
 }
+
+/* Printable report */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-avoid-break {
+    break-inside: avoid;
+  }
+  .surface-aurora {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

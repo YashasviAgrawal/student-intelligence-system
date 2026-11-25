@@ -148,6 +148,8 @@ async function weakestSubject(db: DB, studentId: string) {
 
 export async function seedTestsAndAnalyses(db: DB, seeded: SeededStudent[]) {
   const day = (iso: string) => new Date(`${iso}T18:00:00+05:30`);
+  // Analyse once the simulated attempt has been submitted (≤ test duration later).
+  const after = (d: Date) => new Date(d.getTime() + 3 * 3_600_000);
   let testsMade = 0;
   let snapshots = 0;
   for (const s of seeded) {
@@ -159,16 +161,16 @@ export async function seedTestsAndAnalyses(db: DB, seeded: SeededStudent[]) {
     const diag = await createPersonalisedTest(db, s.studentId, { kind: "diagnostic", questionCount: 25, seed: `${s.name}:diag`, createdAt: day("2026-11-02"), createdBy: s.userId });
     await simulateTest(db, s, diag.id, day("2026-11-03"), 3);
     testsMade++;
-    if (await runAnalysis(db, s.studentId, "test_submitted", day("2026-11-03"))) snapshots++;
+    if (await runAnalysis(db, s.studentId, "test_submitted", after(day("2026-11-03")))) snapshots++;
     if (await runAnalysis(db, s.studentId, "exam_added", day("2026-11-08"))) snapshots++;
 
     // Practice on weak areas last week (most archetypes keep working).
     if (s.profile !== "decliner" && s.profile !== "struggler") {
       const weakest = await weakestSubject(db, s.studentId);
-      const prac = await createPersonalisedTest(db, s.studentId, { kind: "practice", questionCount: 12, subjectIds: weakest ? [weakest] : undefined, seed: `${s.name}:prac`, createdAt: day("2026-11-17"), createdBy: s.mentorId });
-      await simulateTest(db, s, prac.id, day("2026-11-18"), s.profile === "riser" ? 3.6 : 3.2);
+      const prac = await createPersonalisedTest(db, s.studentId, { kind: "practice", questionCount: 12, subjectIds: weakest ? [weakest] : undefined, seed: `${s.name}:prac`, createdAt: day("2026-11-19"), createdBy: s.mentorId });
+      await simulateTest(db, s, prac.id, day("2026-11-20"), s.profile === "riser" ? 3.6 : 3.2);
       testsMade++;
-      if (await runAnalysis(db, s.studentId, "test_submitted", day("2026-11-18"))) snapshots++;
+      if (await runAnalysis(db, s.studentId, "test_submitted", after(day("2026-11-20")))) snapshots++;
     }
     // An open practice test waiting in the app.
     await createPersonalisedTest(db, s.studentId, { kind: "practice", questionCount: 10, seed: `${s.name}:open`, createdAt: day("2026-11-24"), createdBy: s.mentorId });
