@@ -4,6 +4,7 @@ import { seedUsers } from "./users";
 import { seedCurriculum } from "./curriculum";
 import { seedStudents } from "./students";
 import { seedQuestionBank, seedTestsAndAnalyses } from "./tests";
+import { seedPlans } from "./plans";
 
 /* Seed runner. Each module contributes a step; steps run in dependency order.
    Run with `npm run db:seed` (or `npm run db:reset` for a clean database). */
@@ -20,6 +21,8 @@ async function main() {
   console.log(`  ✓ question bank: ${qCount} board-style questions`);
   const t = await seedTestsAndAnalyses(db, seeded);
   console.log(`  ✓ tests: ${t.testsMade} personalised tests (${t.open} open), ${t.snapshots} analysis snapshots`);
+  const plans = await seedPlans(db, seeded);
+  console.log(`  ✓ weekly plans: ${plans} (3 weeks per student)`);
   console.log("✓ Seed complete. Demo password for every account: demo1234");
 }
 
