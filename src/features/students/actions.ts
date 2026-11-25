@@ -11,6 +11,7 @@ import { hashPassword, tempPassword } from "@/lib/auth/password";
 import { formObject, zodFail, type ActionState } from "@/lib/action-state";
 import { isoDate } from "@/lib/time";
 import { StudyHabitsSchema } from "./habits";
+import { refreshAnalysis } from "@/features/diagnostics/service";
 
 const optionalText = (max = 120) =>
   z
@@ -184,6 +185,7 @@ export async function completeOnboardingAction(payload: OnboardingPayload): Prom
     }
   });
 
-  revalidatePath("/student", "layout");
+  await refreshAnalysis(student.id, "profile_updated");
+  revalidatePath("/", "layout");
   redirect(student.onboardedAt ? "/student/profile" : "/student?welcome=1");
 }

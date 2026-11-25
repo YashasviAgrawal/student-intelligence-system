@@ -3,6 +3,7 @@ import { db, DATABASE_URL } from "../index";
 import { seedUsers } from "./users";
 import { seedCurriculum } from "./curriculum";
 import { seedStudents } from "./students";
+import { seedQuestionBank, seedTestsAndAnalyses } from "./tests";
 
 /* Seed runner. Each module contributes a step; steps run in dependency order.
    Run with `npm run db:seed` (or `npm run db:reset` for a clean database). */
@@ -15,6 +16,10 @@ async function main() {
   console.log(`  ✓ curriculum: ${cur.subjectCount} subjects, ${cur.chapterCount} chapters, ${cur.topicCount} topics`);
   const seeded = await seedStudents(db, ctx);
   console.log(`  ✓ students: ${seeded.length} onboarded with profiles, habits and 4 exams each`);
+  const qCount = await seedQuestionBank(db);
+  console.log(`  ✓ question bank: ${qCount} board-style questions`);
+  const t = await seedTestsAndAnalyses(db, seeded);
+  console.log(`  ✓ tests: ${t.testsMade} personalised tests (${t.open} open), ${t.snapshots} analysis snapshots`);
   console.log("✓ Seed complete. Demo password for every account: demo1234");
 }
 

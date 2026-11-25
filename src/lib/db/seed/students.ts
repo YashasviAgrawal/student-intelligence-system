@@ -17,13 +17,13 @@ type Archetype = {
 };
 
 export const ARCHETYPES: Record<SeedProfile, Archetype> = {
-  topper: { base: [86, 93], slope: 0.6, target: 95, aspiration: "Science (PCM): engineering", habits: { weekdayHours: 3.5, weekendHours: 6, revision: "daily", writtenPractice: "regular", phoneDistraction: 1, examAnxiety: 2, focusSpan: "gt60", resources: ["ncert", "exemplar", "sample_papers", "own_notes"] } },
-  riser: { base: [64, 76], slope: 3.6, target: 90, aspiration: "Science (PCM): engineering", habits: { weekdayHours: 2.5, weekendHours: 5, revision: "weekly", writtenPractice: "sometimes", phoneDistraction: 3, examAnxiety: 3, focusSpan: "40to60", resources: ["ncert", "youtube", "sample_papers"] } },
-  struggler: { base: [44, 57], slope: 1.2, target: 70, aspiration: "Commerce", habits: { weekdayHours: 1, weekendHours: 2, revision: "rarely", writtenPractice: "rarely", phoneDistraction: 5, examAnxiety: 3, focusSpan: "lt20", sleepHours: 6, resources: ["youtube", "coaching_app"] } },
-  careless: { base: [70, 79], slope: 0.4, target: 88, aspiration: "Science (PCB): medicine", habits: { weekdayHours: 2, weekendHours: 4, revision: "before_tests", writtenPractice: "sometimes", phoneDistraction: 4, examAnxiety: 2, focusSpan: "20to40", resources: ["ncert", "coaching_app"] } },
+  topper: { base: [86, 93], slope: 0.6, target: 92, aspiration: "Science (PCM): engineering", habits: { weekdayHours: 3.5, weekendHours: 6, revision: "daily", writtenPractice: "regular", phoneDistraction: 1, examAnxiety: 2, focusSpan: "gt60", resources: ["ncert", "exemplar", "sample_papers", "own_notes"] } },
+  riser: { base: [62, 72], slope: 4.6, target: 85, aspiration: "Science (PCM): engineering", habits: { weekdayHours: 2.5, weekendHours: 5, revision: "weekly", writtenPractice: "sometimes", phoneDistraction: 3, examAnxiety: 3, focusSpan: "40to60", resources: ["ncert", "youtube", "sample_papers"] } },
+  struggler: { base: [46, 58], slope: 1.6, target: 65, aspiration: "Commerce", habits: { weekdayHours: 1, weekendHours: 2, revision: "rarely", writtenPractice: "rarely", phoneDistraction: 5, examAnxiety: 3, focusSpan: "lt20", sleepHours: 6, resources: ["youtube", "coaching_app"] } },
+  careless: { base: [72, 80], slope: 0.6, target: 85, aspiration: "Science (PCB): medicine", habits: { weekdayHours: 2, weekendHours: 4, revision: "before_tests", writtenPractice: "sometimes", phoneDistraction: 4, examAnxiety: 2, focusSpan: "20to40", resources: ["ncert", "coaching_app"] } },
   decliner: { base: [79, 86], slope: -3.4, target: 90, aspiration: "Science (PCM): engineering", habits: { weekdayHours: 1.5, weekendHours: 3, revision: "before_tests", writtenPractice: "rarely", phoneDistraction: 4, examAnxiety: 3, focusSpan: "20to40", sleepHours: 6, resources: ["ncert", "youtube"] } },
-  anxious: { base: [72, 80], slope: 1, examPenalty: 7, target: 90, aspiration: "Humanities", habits: { weekdayHours: 3, weekendHours: 5, revision: "weekly", writtenPractice: "regular", phoneDistraction: 2, examAnxiety: 5, focusSpan: "40to60", resources: ["ncert", "reference", "own_notes"] } },
-  steady: { base: [72, 80], slope: 0.8, target: 85, aspiration: "Commerce", habits: { weekdayHours: 2.5, weekendHours: 4, revision: "weekly", writtenPractice: "sometimes", phoneDistraction: 2, examAnxiety: 2, focusSpan: "40to60", resources: ["ncert", "reference", "sample_papers"] } },
+  anxious: { base: [74, 82], slope: 1.4, examPenalty: 7, target: 85, aspiration: "Humanities", habits: { weekdayHours: 3, weekendHours: 5, revision: "weekly", writtenPractice: "regular", phoneDistraction: 2, examAnxiety: 5, focusSpan: "40to60", resources: ["ncert", "reference", "own_notes"] } },
+  steady: { base: [74, 81], slope: 1, target: 80, aspiration: "Commerce", habits: { weekdayHours: 2.5, weekendHours: 4, revision: "weekly", writtenPractice: "sometimes", phoneDistraction: 2, examAnxiety: 2, focusSpan: "40to60", resources: ["ncert", "reference", "sample_papers"] } },
   new: { base: [65, 75], slope: 0, target: 85, aspiration: "Not decided yet", habits: {} },
 };
 
@@ -136,7 +136,7 @@ export async function seedStudents(db: DB, ctx: SeedContext) {
       await db.insert(examResults).values(
         subs.map((sub) => {
           const ability = abilityFor(s.name, s.profile, sub.code, ei);
-          const pct = Math.max(18, Math.min(100, ability - (a.examPenalty ?? 0) + er.normal(0, 3.2)));
+          const pct = Math.max(18, Math.min(100, ability - (a.examPenalty ?? 0) + er.normal(0, 2.2)));
           return { examId: exam.id, subjectId: sub.id, marksObtained: Math.round((pct / 100) * plan.max * 2) / 2, maxMarks: plan.max };
         }),
       );

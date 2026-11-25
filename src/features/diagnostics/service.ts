@@ -1,9 +1,10 @@
 import "server-only";
+import { db } from "@/lib/db";
+import { runAnalysis } from "./build-input";
 
 export type AnalysisTrigger = "test_submitted" | "exam_added" | "profile_updated" | "manual" | "seed";
 
-/** Re-runs the analysis engine for a student and stores a snapshot. Implemented in M07. */
-export async function refreshAnalysis(studentId: string, trigger: AnalysisTrigger): Promise<void> {
-  void studentId;
-  void trigger;
+/** Re-run the analysis engine for a student and store a snapshot (history for M09). */
+export async function refreshAnalysis(studentId: string, trigger: AnalysisTrigger) {
+  return runAnalysis(db, studentId, trigger);
 }

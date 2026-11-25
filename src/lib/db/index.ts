@@ -9,8 +9,8 @@ const globalForDb = globalThis as unknown as { __libsql?: Client; __db?: LibSQLD
 function makeClient() {
   const client = createClient({ url: DATABASE_URL, authToken: process.env.DATABASE_AUTH_TOKEN });
   if (DATABASE_URL.startsWith("file:")) {
-    // Better concurrency for the local file DB (dev server + seed scripts).
-    void client.execute("PRAGMA journal_mode = WAL;").catch(() => {});
+    // Default rollback journal (not WAL): safe when the dev server and the
+    // seed/reset scripts open the same file from different processes.
     void client.execute("PRAGMA busy_timeout = 5000;").catch(() => {});
   }
   void client.execute("PRAGMA foreign_keys = ON;").catch(() => {});

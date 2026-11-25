@@ -100,6 +100,8 @@ export type ReasonKind =
   | "time_pressure"
   | "fragile"
   | "higher_order_gap"
+  | "weak_chapters"
+  | "below_target"
   | "declining"
   | "overconfident"
   | "low_hours"
