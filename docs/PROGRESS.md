@@ -11,8 +11,8 @@ Update this file in the same commit as the work it describes.
 |---|---|---|---|
 | M01 | Foundation, Design System & Access | ✅ | Auth, RBAC proxy, UI kit, 3 shells, PWA manifests |
 | M02 | Curriculum & Board Blueprint | ✅ | CBSE Class 10 blueprint (5 subjects, 58 chapters, 149 topics), editors, settings |
-| M03 | Student Profile, Onboarding & Targets | ⏳ | |
-| M04 | Academic Records | ⏳ | |
+| M03 | Student Profile, Onboarding & Targets | ✅ | 5-step mobile onboarding, admin student/mentor management, 360° page |
+| M04 | Academic Records | ✅ | Exam entry (admin dialog / mentor sheet), history timeline, Class 9 from onboarding |
 | M05 | Question Bank & Personalised Test Generator | ⏳ | |
 | M06 | Test Experience | ⏳ | |
 | M07 | Diagnostic & Analysis Engine | ⏳ | |
@@ -23,6 +23,18 @@ Update this file in the same commit as the work it describes.
 ## Change log
 
 Newest first.
+
+### 2026-11-25: M03 Student Profile & M04 Academic Records ✅
+- ✅ Schema: `students`, `student_subjects` (self-rating, target), `study_profiles` (habits JSON), `exams`, `exam_results`; plus the M07 `analysis_snapshots` table so lists can show verdicts (migration `0002`)
+- ✅ Student onboarding wizard (mobile): welcome → about you → Class 9 marks → self-rating → target (slider, CBSE grade, per-subject targets, aspiration) → study habits & resources
+- ✅ Class 9 marks saved as the first exam in the history
+- ✅ Student profile screen: mentor card (call / WhatsApp), subject targets, habits, exam history link, sign out
+- ✅ Admin › Students: search, mentor and status filters, table with target/predicted/trend/status columns; add student → one-time temporary password
+- ✅ Admin › Student 360°: header, exam history + "Record exam", mentor assignment, targets, habits (analysis section fills in with M07)
+- ✅ Admin › Mentors: load and on-track mix per mentor, add mentor
+- ✅ Exam entry form (dialog for admin, bottom sheet for mentor) with per-subject marks/max validation; mentors may only edit their own students
+- ✅ Seed: 11 onboarded students across 7 performance archetypes with 4 exams each; 1 student left un-onboarded to try the wizard
+- ✅ `db:reset` now drops tables in place so a running dev server keeps working
 
 ### 2026-11-25: M02 Curriculum & Board Blueprint ✅
 - ✅ Schema: `subjects`, `chapters` (board weightage, difficulty, study hours), `topics` (importance, PYQ frequency), `settings` (migration `0001_m02_curriculum`)
@@ -52,7 +64,7 @@ Newest first.
 
 ## Pending / next up
 
-- M03 Student Profile, Onboarding & Targets
+- M05 Question Bank & Personalised Test Generator
 - PNG app icons (192/512/maskable) for the PWA manifests
 
 ## Decisions log

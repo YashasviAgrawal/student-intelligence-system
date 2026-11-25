@@ -2,6 +2,7 @@ import "dotenv/config";
 import { db, DATABASE_URL } from "../index";
 import { seedUsers } from "./users";
 import { seedCurriculum } from "./curriculum";
+import { seedStudents } from "./students";
 
 /* Seed runner. Each module contributes a step; steps run in dependency order.
    Run with `npm run db:seed` (or `npm run db:reset` for a clean database). */
@@ -12,6 +13,8 @@ async function main() {
   console.log(`  ✓ users: ${ctx.adminCount} admin, ${ctx.mentors.length} mentors, ${ctx.students.length} students`);
   const cur = await seedCurriculum(db);
   console.log(`  ✓ curriculum: ${cur.subjectCount} subjects, ${cur.chapterCount} chapters, ${cur.topicCount} topics`);
+  const seeded = await seedStudents(db, ctx);
+  console.log(`  ✓ students: ${seeded.length} onboarded with profiles, habits and 4 exams each`);
   console.log("✓ Seed complete. Demo password for every account: demo1234");
 }
 
