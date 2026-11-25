@@ -22,19 +22,25 @@ export function MobileShell({
   hideNavOn?: RegExp[];
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
-  const hideNav = hideNavOn.some((r) => r.test(pathname));
   return (
     <div className="min-h-dvh bg-canvas md:bg-[radial-gradient(1200px_600px_at_50%_-10%,var(--primary-soft),transparent),var(--canvas)]">
       <div className="relative mx-auto min-h-dvh w-full max-w-md bg-canvas md:my-0 md:border-x md:border-border md:shadow-[0_0_80px_-20px_rgb(0_0_0/0.12)]">
-        <div className={cn(!hideNav && "pb-[calc(76px+env(safe-area-inset-bottom))]")}>{children}</div>
-        {!hideNav && <BottomNav tabs={tabs} pathname={pathname} />}
+        <div className="pb-[calc(76px+env(safe-area-inset-bottom))]">{children}</div>
+        <React.Suspense fallback={<BottomNav tabs={tabs} pathname={null} />}>
+          <LiveBottomNav tabs={tabs} hideNavOn={hideNavOn} />
+        </React.Suspense>
       </div>
     </div>
   );
 }
 
-function BottomNav({ tabs, pathname }: { tabs: TabItem[]; pathname: string }) {
+function LiveBottomNav({ tabs, hideNavOn }: { tabs: TabItem[]; hideNavOn: RegExp[] }) {
+  const pathname = usePathname();
+  if (hideNavOn.some((r) => r.test(pathname))) return null;
+  return <BottomNav tabs={tabs} pathname={pathname} />;
+}
+
+function BottomNav({ tabs, pathname }: { tabs: TabItem[]; pathname: string | null }) {
   return (
     <nav
       className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-md border-t border-border bg-card/85 pb-safe backdrop-blur-xl backdrop-saturate-150"
@@ -42,7 +48,8 @@ function BottomNav({ tabs, pathname }: { tabs: TabItem[]; pathname: string }) {
     >
       <ul className="grid h-[64px]" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
         {tabs.map((t) => {
-          const active = t.exact ? pathname === t.href : pathname === t.href || pathname.startsWith(`${t.href}/`);
+          const active =
+            pathname != null && (t.exact ? pathname === t.href : pathname === t.href || pathname.startsWith(`${t.href}/`));
           return (
             <li key={t.href}>
               <Link

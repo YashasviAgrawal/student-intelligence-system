@@ -10,7 +10,7 @@ Update this file in the same commit as the work it describes.
 | # | Module | Status | Notes |
 |---|---|---|---|
 | M01 | Foundation, Design System & Access | ✅ | Auth, RBAC proxy, UI kit, 3 shells, PWA manifests |
-| M02 | Curriculum & Board Blueprint | ⏳ | |
+| M02 | Curriculum & Board Blueprint | ✅ | CBSE Class 10 blueprint (5 subjects, 58 chapters, 149 topics), editors, settings |
 | M03 | Student Profile, Onboarding & Targets | ⏳ | |
 | M04 | Academic Records | ⏳ | |
 | M05 | Question Bank & Personalised Test Generator | ⏳ | |
@@ -23,6 +23,14 @@ Update this file in the same commit as the work it describes.
 ## Change log
 
 Newest first.
+
+### 2026-11-25: M02 Curriculum & Board Blueprint ✅
+- ✅ Schema: `subjects`, `chapters` (board weightage, difficulty, study hours), `topics` (importance, PYQ frequency), `settings` (migration `0001_m02_curriculum`)
+- ✅ Seed: CBSE Class 10 Maths, Science, Social Science, English, Hindi B; every subject's weightage sums to 80
+- ✅ Admin › Curriculum: subject cards with unit weight bars + validation badge, highest-stakes chapters, exam countdown
+- ✅ Admin › Curriculum › Subject: units → chapters → topics; edit chapter (dialog), add/edit/delete topics
+- ✅ Admin › Settings: academic calendar, performance bands (live preview), on-track verdict tolerances
+- ✅ Shell nav reads the URL inside `<Suspense>`; per-route `loading.tsx` so every navigation is instant (Next 16 validation clean)
 
 ### 2026-11-25: M01 Foundation, Design System & Access ✅
 - ✅ Design tokens (light/dark) in `globals.css`: brand indigo, status colors (strong/average/weak), validated subject palette, shadows, motion, aurora hero surface
@@ -44,7 +52,7 @@ Newest first.
 
 ## Pending / next up
 
-- M02 Curriculum & Board Blueprint
+- M03 Student Profile, Onboarding & Targets
 - PNG app icons (192/512/maskable) for the PWA manifests
 
 ## Decisions log
