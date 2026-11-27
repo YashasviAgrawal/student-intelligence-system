@@ -1,6 +1,6 @@
 import "server-only";
-import { and, asc, eq, isNotNull, isNull, like, or, sql } from "drizzle-orm";
-import { alias } from "drizzle-orm/sqlite-core";
+import { and, asc, eq, ilike, isNotNull, isNull, or, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/lib/db";
 import { studentSubjects, students, studyProfiles, subjects, users } from "@/lib/db/schema";
 
@@ -12,7 +12,7 @@ export async function listStudents(filters: StudentListFilters = {}) {
   const conds = [];
   if (filters.q) {
     const q = `%${filters.q.trim()}%`;
-    conds.push(or(like(users.name, q), like(users.email, q), like(students.school, q)));
+    conds.push(or(ilike(users.name, q), ilike(users.email, q), ilike(students.school, q)));
   }
   if (filters.mentorId) conds.push(eq(students.mentorId, filters.mentorId));
   if (filters.status === "onboarded") conds.push(isNotNull(students.onboardedAt));

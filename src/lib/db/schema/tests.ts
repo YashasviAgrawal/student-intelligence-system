@@ -1,5 +1,5 @@
-import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
-import { createdAt, id, updatedAt } from "./_helpers";
+import { boolean, doublePrecision, index, integer, jsonb, pgTable, text, uniqueIndex } from "drizzle-orm/pg-core";
+import { createdAt, id, ts, updatedAt } from "./_helpers";
 import { users } from "./users";
 import { chapters, subjects, topics, DIFFICULTIES } from "./curriculum";
 import { students } from "./students";
@@ -18,7 +18,7 @@ export type QuestionOption = {
   errorType?: (typeof ERROR_TYPES)[number] | null;
 };
 
-export const questions = sqliteTable(
+export const questions = pgTable(
   "questions",
   {
     id: id("qst"),
@@ -31,14 +31,14 @@ export const questions = sqliteTable(
     topicId: text("topic_id").references(() => topics.id, { onDelete: "set null" }),
     kind: text("kind", { enum: QUESTION_KINDS }).notNull().default("mcq"),
     stem: text("stem").notNull(),
-    options: text("options", { mode: "json" }).$type<QuestionOption[]>().notNull(),
+    options: jsonb("options").$type<QuestionOption[]>().notNull(),
     correctOptionId: text("correct_option_id").notNull(),
     explanation: text("explanation").notNull().default(""),
     difficulty: text("difficulty", { enum: DIFFICULTIES }).notNull().default("medium"),
     skill: text("skill", { enum: SKILLS }).notNull().default("understand"),
-    marks: real("marks").notNull().default(1),
+    marks: doublePrecision("marks").notNull().default(1),
     expectedTimeSec: integer("expected_time_sec").notNull().default(60),
-    pyqYears: text("pyq_years", { mode: "json" }).$type<number[]>().notNull().default([]),
+    pyqYears: jsonb("pyq_years").$type<number[]>().notNull().default([]),
     status: text("status", { enum: ["active", "draft"] }).notNull().default("active"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -53,7 +53,7 @@ export type Personalisation = {
   lines: { subjectId: string; chapterId?: string; label: string; count: number; why: string }[];
 };
 
-export const tests = sqliteTable(
+export const tests = pgTable(
   "tests",
   {
     id: id("tst"),
@@ -62,18 +62,18 @@ export const tests = sqliteTable(
       .references(() => students.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     kind: text("kind", { enum: TEST_KINDS }).notNull(),
-    subjectIds: text("subject_ids", { mode: "json" }).$type<string[]>().notNull(),
+    subjectIds: jsonb("subject_ids").$type<string[]>().notNull(),
     durationMin: integer("duration_min").notNull(),
     status: text("status", { enum: ["assigned", "in_progress", "submitted"] }).notNull().default("assigned"),
-    personalisation: text("personalisation", { mode: "json" }).$type<Personalisation>().notNull(),
+    personalisation: jsonb("personalisation").$type<Personalisation>().notNull(),
     createdBy: text("created_by").references(() => users.id, { onDelete: "set null" }),
-    dueAt: integer("due_at", { mode: "timestamp_ms" }),
+    dueAt: ts("due_at"),
     createdAt: createdAt(),
   },
   (t) => [index("tests_student_idx").on(t.studentId, t.status)],
 );
 
-export const testQuestions = sqliteTable(
+export const testQuestions = pgTable(
   "test_questions",
   {
     id: id("tq"),
@@ -92,7 +92,7 @@ export const testQuestions = sqliteTable(
 
 export const CONFIDENCE = ["sure", "unsure", "guess"] as const;
 
-export const attempts = sqliteTable(
+export const attempts = pgTable(
   "attempts",
   {
     id: id("att"),
@@ -103,16 +103,16 @@ export const attempts = sqliteTable(
     studentId: text("student_id")
       .notNull()
       .references(() => students.id, { onDelete: "cascade" }),
-    startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
-    deadlineAt: integer("deadline_at", { mode: "timestamp_ms" }).notNull(),
-    submittedAt: integer("submitted_at", { mode: "timestamp_ms" }),
-    score: real("score"),
-    maxScore: real("max_score"),
+    startedAt: ts("started_at").notNull(),
+    deadlineAt: ts("deadline_at").notNull(),
+    submittedAt: ts("submitted_at"),
+    score: doublePrecision("score"),
+    maxScore: doublePrecision("max_score"),
   },
   (t) => [index("attempts_student_idx").on(t.studentId, t.submittedAt)],
 );
 
-export const attemptAnswers = sqliteTable(
+export const attemptAnswers = pgTable(
   "attempt_answers",
   {
     id: id("aa"),
@@ -123,13 +123,13 @@ export const attemptAnswers = sqliteTable(
       .notNull()
       .references(() => questions.id, { onDelete: "cascade" }),
     selectedOptionId: text("selected_option_id"),
-    isCorrect: integer("is_correct", { mode: "boolean" }),
+    isCorrect: boolean("is_correct"),
     confidence: text("confidence", { enum: CONFIDENCE }),
-    timeSpentSec: real("time_spent_sec").notNull().default(0),
+    timeSpentSec: doublePrecision("time_spent_sec").notNull().default(0),
     /** Seconds from attempt start when the answer was last changed. */
-    answeredAtSec: real("answered_at_sec"),
+    answeredAtSec: doublePrecision("answered_at_sec"),
     changes: integer("changes").notNull().default(0),
-    flagged: integer("flagged", { mode: "boolean" }).notNull().default(false),
+    flagged: boolean("flagged").notNull().default(false),
   },
   (t) => [uniqueIndex("attempt_answer_uq").on(t.attemptId, t.questionId)],
 );

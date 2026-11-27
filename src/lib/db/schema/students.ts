@@ -1,5 +1,5 @@
-import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
-import { createdAt, id, updatedAt } from "./_helpers";
+import { doublePrecision, index, jsonb, pgTable, text, uniqueIndex } from "drizzle-orm/pg-core";
+import { createdAt, id, ts, updatedAt } from "./_helpers";
 import { users } from "./users";
 import { subjects } from "./curriculum";
 import type { StudyHabits } from "@/features/students/habits";
@@ -9,7 +9,7 @@ import type { StudyHabits } from "@/features/students/habits";
 export const RATINGS = ["weak", "average", "strong"] as const;
 export type Rating = (typeof RATINGS)[number];
 
-export const students = sqliteTable(
+export const students = pgTable(
   "students",
   {
     id: id("stu"),
@@ -26,17 +26,17 @@ export const students = sqliteTable(
     guardianName: text("guardian_name"),
     guardianPhone: text("guardian_phone"),
     /** Overall board target (percentage). */
-    targetPercentage: real("target_percentage"),
+    targetPercentage: doublePrecision("target_percentage"),
     aspiration: text("aspiration"),
     motivation: text("motivation"),
-    onboardedAt: integer("onboarded_at", { mode: "timestamp_ms" }),
+    onboardedAt: ts("onboarded_at"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [index("students_mentor_idx").on(t.mentorId)],
 );
 
-export const studentSubjects = sqliteTable(
+export const studentSubjects = pgTable(
   "student_subjects",
   {
     id: id("ssu"),
@@ -47,16 +47,16 @@ export const studentSubjects = sqliteTable(
       .notNull()
       .references(() => subjects.id, { onDelete: "cascade" }),
     selfRating: text("self_rating", { enum: RATINGS }),
-    targetPercentage: real("target_percentage"),
+    targetPercentage: doublePrecision("target_percentage"),
   },
   (t) => [uniqueIndex("student_subject_uq").on(t.studentId, t.subjectId)],
 );
 
-export const studyProfiles = sqliteTable("study_profiles", {
+export const studyProfiles = pgTable("study_profiles", {
   studentId: text("student_id")
     .primaryKey()
     .references(() => students.id, { onDelete: "cascade" }),
-  answers: text("answers", { mode: "json" }).$type<StudyHabits>().notNull(),
+  answers: jsonb("answers").$type<StudyHabits>().notNull(),
   updatedAt: updatedAt(),
 });
 

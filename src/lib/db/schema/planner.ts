@@ -1,5 +1,5 @@
-import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
-import { createdAt, id } from "./_helpers";
+import { index, integer, jsonb, pgTable, text, uniqueIndex } from "drizzle-orm/pg-core";
+import { createdAt, id, ts } from "./_helpers";
 import { users } from "./users";
 import { students } from "./students";
 import { chapters, subjects } from "./curriculum";
@@ -7,7 +7,7 @@ import type { PlanTarget, Recommendation } from "@/lib/engine/plan-generator";
 
 /* M08: Weekly Targets & Improvement Plan */
 
-export const weeklyPlans = sqliteTable(
+export const weeklyPlans = pgTable(
   "weekly_plans",
   {
     id: id("pln"),
@@ -18,12 +18,12 @@ export const weeklyPlans = sqliteTable(
     weekStart: text("week_start").notNull(),
     focus: text("focus").notNull(),
     budgetMinutes: integer("budget_minutes").notNull(),
-    targets: text("targets", { mode: "json" }).$type<PlanTarget[]>().notNull(),
-    recommendations: text("recommendations", { mode: "json" })
+    targets: jsonb("targets").$type<PlanTarget[]>().notNull(),
+    recommendations: jsonb("recommendations")
       .$type<{ habits: Recommendation[]; resources: Recommendation[]; strategy: Recommendation[] }>()
       .notNull(),
     mentorNote: text("mentor_note"),
-    mentorReviewedAt: integer("mentor_reviewed_at", { mode: "timestamp_ms" }),
+    mentorReviewedAt: ts("mentor_reviewed_at"),
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("plan_student_week_uq").on(t.studentId, t.weekStart)],
@@ -31,7 +31,7 @@ export const weeklyPlans = sqliteTable(
 
 export const PLAN_TASK_KINDS = ["learn", "practice", "revise", "test", "habit"] as const;
 
-export const planTasks = sqliteTable(
+export const planTasks = pgTable(
   "plan_tasks",
   {
     id: id("ptk"),
@@ -48,7 +48,7 @@ export const planTasks = sqliteTable(
     priority: integer("priority").notNull().default(2),
     reason: text("reason").notNull().default(""),
     addedBy: text("added_by").references(() => users.id, { onDelete: "set null" }),
-    doneAt: integer("done_at", { mode: "timestamp_ms" }),
+    doneAt: ts("done_at"),
     createdAt: createdAt(),
   },
   (t) => [index("plan_tasks_plan_idx").on(t.planId, t.day)],

@@ -1,4 +1,4 @@
-import { index, integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { doublePrecision, index, integer, jsonb, pgTable, text } from "drizzle-orm/pg-core";
 import { createdAt, id, updatedAt } from "./_helpers";
 
 /* M02: Curriculum & Board Blueprint */
@@ -6,7 +6,7 @@ import { createdAt, id, updatedAt } from "./_helpers";
 export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
-export const subjects = sqliteTable("subjects", {
+export const subjects = pgTable("subjects", {
   id: id("sub"),
   code: text("code").notNull().unique(), // MATH, SCI, SST, ENG, HIN
   name: text("name").notNull(),
@@ -18,7 +18,7 @@ export const subjects = sqliteTable("subjects", {
   createdAt: createdAt(),
 });
 
-export const chapters = sqliteTable(
+export const chapters = pgTable(
   "chapters",
   {
     id: id("chp"),
@@ -29,15 +29,15 @@ export const chapters = sqliteTable(
     unit: text("unit").notNull(),
     order: integer("order").notNull().default(0),
     /** Marks this chapter carries in the board theory paper. */
-    boardWeightage: real("board_weightage").notNull().default(0),
+    boardWeightage: doublePrecision("board_weightage").notNull().default(0),
     difficulty: text("difficulty", { enum: DIFFICULTIES }).notNull().default("medium"),
-    expectedHours: real("expected_hours").notNull().default(8),
+    expectedHours: doublePrecision("expected_hours").notNull().default(8),
     updatedAt: updatedAt(),
   },
   (t) => [index("chapters_subject_idx").on(t.subjectId)],
 );
 
-export const topics = sqliteTable(
+export const topics = pgTable(
   "topics",
   {
     id: id("top"),
@@ -50,14 +50,14 @@ export const topics = sqliteTable(
       .notNull()
       .default("important"),
     /** Share of the last 10 board papers in which this topic appeared (0–1). */
-    pyqFrequency: real("pyq_frequency").notNull().default(0.5),
+    pyqFrequency: doublePrecision("pyq_frequency").notNull().default(0.5),
   },
   (t) => [index("topics_chapter_idx").on(t.chapterId)],
 );
 
-export const settings = sqliteTable("settings", {
+export const settings = pgTable("settings", {
   key: text("key").primaryKey(),
-  value: text("value", { mode: "json" }).notNull(),
+  value: jsonb("value").notNull(),
   updatedAt: updatedAt(),
 });
 

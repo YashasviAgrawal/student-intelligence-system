@@ -1,4 +1,4 @@
-import { index, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { doublePrecision, index, pgTable, text, uniqueIndex } from "drizzle-orm/pg-core";
 import { createdAt, id } from "./_helpers";
 import { users } from "./users";
 import { subjects } from "./curriculum";
@@ -9,7 +9,7 @@ import { students } from "./students";
 export const EXAM_TYPES = ["class9_final", "unit_test", "half_yearly", "pre_board", "mock", "other"] as const;
 export type ExamType = (typeof EXAM_TYPES)[number];
 
-export const exams = sqliteTable(
+export const exams = pgTable(
   "exams",
   {
     id: id("exm"),
@@ -26,7 +26,7 @@ export const exams = sqliteTable(
   (t) => [index("exams_student_idx").on(t.studentId, t.heldOn)],
 );
 
-export const examResults = sqliteTable(
+export const examResults = pgTable(
   "exam_results",
   {
     id: id("exr"),
@@ -36,8 +36,8 @@ export const examResults = sqliteTable(
     subjectId: text("subject_id")
       .notNull()
       .references(() => subjects.id, { onDelete: "cascade" }),
-    marksObtained: real("marks_obtained").notNull(),
-    maxMarks: real("max_marks").notNull(),
+    marksObtained: doublePrecision("marks_obtained").notNull(),
+    maxMarks: doublePrecision("max_marks").notNull(),
   },
   (t) => [uniqueIndex("exam_result_uq").on(t.examId, t.subjectId)],
 );

@@ -1,20 +1,19 @@
 import "dotenv/config";
-import { libsql, DATABASE_URL } from "../src/lib/db";
+import { pool, DATABASE_URL } from "../src/lib/db";
 
-/* Drops every table in place (keeps the DB file, so a running dev server
-   doesn't end up holding a deleted file). Then run migrate + seed. */
+/* Drops every app table (and drizzle's migration log) so migrate + seed
+   start from a clean database. Destructive: only run against a dev DB. */
 async function main() {
   console.log(`→ Resetting ${DATABASE_URL}`);
-  const { rows } = await libsql.execute(
-    "select name from sqlite_master where type = 'table' and name not like 'sqlite_%'",
-  );
-  await libsql.execute("PRAGMA foreign_keys = OFF");
-  for (const r of rows) await libsql.execute(`DROP TABLE IF EXISTS "${String(r.name)}"`);
-  await libsql.execute("PRAGMA foreign_keys = ON");
+  const { rows } = await pool.query<{ tablename: string }>("select tablename from pg_tables where schemaname = 'public'");
+  for (const r of rows) await pool.query(`DROP TABLE IF EXISTS "public"."${r.tablename}" CASCADE`);
+  await pool.query("DROP SCHEMA IF EXISTS drizzle CASCADE");
   console.log(`✓ Dropped ${rows.length} tables`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+main()
+  .catch((err) => {
+    console.error(err);
+    process.exitCode = 1;
+  })
+  .finally(() => pool.end());

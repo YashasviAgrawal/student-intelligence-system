@@ -1,4 +1,4 @@
-import { integer, text } from "drizzle-orm/sqlite-core";
+import { text, timestamp } from "drizzle-orm/pg-core";
 
 const ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyz";
 
@@ -16,13 +16,16 @@ export const id = (prefix?: string) =>
     .primaryKey()
     .$defaultFn(() => newId(prefix));
 
+/** Millisecond-precision timestamptz, read and written as a JS Date. */
+export const ts = (name: string) => timestamp(name, { mode: "date", withTimezone: true, precision: 3 });
+
 export const createdAt = () =>
-  integer("created_at", { mode: "timestamp_ms" })
+  ts("created_at")
     .notNull()
     .$defaultFn(() => new Date());
 
 export const updatedAt = () =>
-  integer("updated_at", { mode: "timestamp_ms" })
+  ts("updated_at")
     .notNull()
     .$defaultFn(() => new Date())
     .$onUpdateFn(() => new Date());

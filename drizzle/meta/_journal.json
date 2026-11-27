@@ -1,40 +1,12 @@
 {
   "version": "7",
-  "dialect": "sqlite",
+  "dialect": "postgresql",
   "entries": [
     {
       "idx": 0,
-      "version": "6",
-      "when": 1795625801614,
-      "tag": "0000_m01_users",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "6",
-      "when": 1795626105377,
-      "tag": "0001_m02_curriculum",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "6",
-      "when": 1795626703979,
-      "tag": "0002_m03_m04_students_records",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "6",
-      "when": 1795627494717,
-      "tag": "0003_m05_m06_m10_tests_mentor",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "6",
-      "when": 1795628114497,
-      "tag": "0004_m08_planner",
+      "version": "7",
+      "when": 1795773976253,
+      "tag": "0000_init_postgres",
       "breakpoints": true
     }
   ]

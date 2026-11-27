@@ -46,7 +46,7 @@ export async function getRoster(mentorId: string | null): Promise<RosterRow[]> {
       .where(inArray(analysisSnapshots.studentId, ids))
       .orderBy(analysisSnapshots.createdAt),
     db
-      .select({ studentId: attempts.studentId, at: sql<number>`max(${attempts.submittedAt})` })
+      .select({ studentId: attempts.studentId, at: sql<Date | null>`max(${attempts.submittedAt})`.mapWith(attempts.submittedAt) })
       .from(attempts)
       .where(and(inArray(attempts.studentId, ids), isNotNull(attempts.submittedAt)))
       .groupBy(attempts.studentId),
@@ -65,7 +65,7 @@ export async function getRoster(mentorId: string | null): Promise<RosterRow[]> {
       const latest = mine.at(-1);
       const prev = mine.at(-2);
       const lt = lastTests.find((x) => x.studentId === b.id)?.at;
-      const lastTestAt = lt ? new Date(Number(lt)) : null;
+      const lastTestAt = lt ?? null;
       const pw = plans.find((p) => p.studentId === b.id && p.weekStart === lastWeek);
       const cw = plans.find((p) => p.studentId === b.id && p.weekStart === thisWeek);
       const anxiety = habits.find((h) => h.studentId === b.id)?.answers.examAnxiety ?? null;

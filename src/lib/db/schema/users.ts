@@ -1,12 +1,12 @@
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { createdAt, id, updatedAt } from "./_helpers";
+import { index, pgTable, text } from "drizzle-orm/pg-core";
+import { createdAt, id, ts, updatedAt } from "./_helpers";
 
 /* M01: Foundation & Access */
 
 export const ROLES = ["admin", "mentor", "student"] as const;
 export type Role = (typeof ROLES)[number];
 
-export const users = sqliteTable(
+export const users = pgTable(
   "users",
   {
     id: id("usr"),
@@ -17,7 +17,7 @@ export const users = sqliteTable(
     passwordHash: text("password_hash").notNull(),
     status: text("status", { enum: ["active", "disabled"] }).notNull().default("active"),
     title: text("title"), // e.g. "Physics mentor", "Academic coordinator"
-    lastLoginAt: integer("last_login_at", { mode: "timestamp_ms" }),
+    lastLoginAt: ts("last_login_at"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

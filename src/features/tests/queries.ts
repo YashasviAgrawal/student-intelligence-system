@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, inArray, like, sql } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { attemptAnswers, attempts, chapters, questions, students, subjects, testQuestions, tests, users } from "@/lib/db/schema";
 
@@ -113,7 +113,7 @@ export async function listQuestions(f: QuestionFilters) {
   if (f.chapter) conds.push(eq(questions.chapterId, f.chapter));
   if (f.difficulty === "easy" || f.difficulty === "medium" || f.difficulty === "hard") conds.push(eq(questions.difficulty, f.difficulty));
   if (f.skill === "remember" || f.skill === "understand" || f.skill === "apply" || f.skill === "analyse") conds.push(eq(questions.skill, f.skill));
-  if (f.q) conds.push(like(questions.stem, `%${f.q}%`));
+  if (f.q) conds.push(ilike(questions.stem, `%${f.q}%`));
   const rows = await db
     .select({
       q: questions,
@@ -134,7 +134,7 @@ export async function listQuestions(f: QuestionFilters) {
         .select({
           questionId: attemptAnswers.questionId,
           attempts: sql<number>`count(*)`,
-          correct: sql<number>`sum(case when ${attemptAnswers.isCorrect} = 1 then 1 else 0 end)`,
+          correct: sql<number>`sum(case when ${attemptAnswers.isCorrect} then 1 else 0 end)`,
         })
         .from(attemptAnswers)
         .where(inArray(attemptAnswers.questionId, ids))

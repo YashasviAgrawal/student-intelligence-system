@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { db, DATABASE_URL } from "../index";
+import { db, pool, DATABASE_URL } from "../index";
 import { seedUsers } from "./users";
 import { seedCurriculum } from "./curriculum";
 import { seedStudents } from "./students";
@@ -29,7 +29,9 @@ async function main() {
   console.log("✓ Seed complete. Demo password for every account: demo1234");
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+main()
+  .catch((err) => {
+    console.error(err);
+    process.exitCode = 1;
+  })
+  .finally(() => pool.end());
