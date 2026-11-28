@@ -3,33 +3,52 @@
 A diagnostic and target-setting system for **Class 10 board exam preparation**.
 It profiles a student, runs a **personalised diagnostic test**, explains **where** they are weak or strong and **why**, predicts whether they are **on track** for their target, and turns all of that into a **weekly plan**. Students, mentors and schools then track progress week by week.
 
-| Panel | Who | Form factor | Highlights |
+| Panel | Who | Runs on | Highlights |
 |---|---|---|---|
-| **Admin** (`/admin`) | School / academy staff | Web | Cohort dashboard, students & mentors, curriculum & board blueprint, question bank, test generation, reports, settings |
-| **Student** (`/student`) | Class 10 student | Mobile PWA | Onboarding, verdict on Home, Insights (why strong/weak, marks at risk, SWOT, capability), tests, weekly plan, progress |
-| **Mentor** (`/mentor`) | Teacher / coach | Mobile PWA | Who needs attention and why, alerts, student detail, nudges, notes & follow-ups, exam entry, assign tests, plan review |
+| **Admin** | School / academy staff | **Web** (Next.js, `/admin`) | Cohort dashboard, students & mentors, curriculum & board blueprint, question bank, test generation, reports, settings |
+| **Student** | Class 10 student | **Mobile app** (React Native / Expo, iOS + Android) | Onboarding, verdict on Home, Insights (why strong/weak, marks at risk, SWOT), tests with confidence capture, weekly plan, progress |
+| **Mentor** | Teacher / coach | **Mobile app** (same app, mentor role) | Who needs attention and why, alerts, student detail, nudges, notes & follow-ups, exam entry, assign tests, plan review |
 
-> "Pathwise" is a working name; change `APP_NAME` in `src/lib/utils.ts` and the PWA manifests in `public/`.
+```
+mobile/ (Expo app: students + mentors) ──HTTPS, Bearer JWT──▶ Next.js /api/v1 ─┐
+                                                                                ├─▶ services → lib/engine → Postgres (Neon)
+Admin web console (Next.js /admin) ──────Server Actions────────────────────────┘
+```
+
+> "Pathwise" is a working name; change `APP_NAME` in `src/lib/utils.ts` and `mobile/src/lib/format.ts`, and `name` in `mobile/app.json`.
 
 ## Quick start
 
+### 1. Server: admin web + API
+
 ```bash
 npm install
-cp .env.example .env        # then set SESSION_SECRET (openssl rand -base64 32)
-npm run setup               # create the SQLite DB, run migrations, seed demo data
-npm run dev                 # http://localhost:3000
+cp .env.example .env        # set DATABASE_URL (Neon) and SESSION_SECRET (openssl rand -base64 32)
+npm run setup               # drop tables, run migrations, seed demo data. Dev databases only!
+npm run dev                 # http://localhost:3000 (admin console + /api/v1)
 ```
 
-**Demo accounts** (password `demo1234`; one-tap buttons on the login screen in development):
+### 2. Mobile app: students + mentors
 
-| Role | Email | Notes |
-|---|---|---|
-| Student | `student@demo.school` | Aarav: at risk, with a Science weakness story |
-| Student (new) | `zoya.ali@demo.school` | Not onboarded yet, so you can try the onboarding wizard |
-| Mentor | `mentor@demo.school` | Ritika: four students, alerts and follow-ups |
-| Admin | `admin@demo.school` | Priya: academic coordinator |
+```bash
+cd mobile
+npm install
+cp .env.example .env        # EXPO_PUBLIC_API_URL = where the server above is reachable
+npx expo start              # scan the QR code with Expo Go, or press a / i for an emulator
+```
 
-The student and mentor apps are mobile-first. On a laptop they render as a phone-width app; on a phone, use *Add to Home Screen* to install them.
+`EXPO_PUBLIC_API_URL` must be reachable **from the phone**: use your computer's LAN IP (e.g. `http://192.168.1.20:3000`) on a real device, `http://10.0.2.2:3000` on the Android emulator, and `http://localhost:3000` on the iOS simulator or web.
+
+**Demo accounts** (password `demo1234`):
+
+| Role | Email | Where | Notes |
+|---|---|---|---|
+| Student | `student@demo.school` | App | Aarav: off track, with a Science weakness story |
+| Student (new) | `zoya.ali@demo.school` | App | Not onboarded yet, so you can try the onboarding wizard |
+| Mentor | `mentor@demo.school` | App | Ritika: four students, alerts and follow-ups |
+| Admin | `admin@demo.school` | Web | Priya: academic coordinator |
+
+The app shows one-tap Student / Mentor demo buttons in development (or with `EXPO_PUBLIC_DEMO=true`). The web login shows the admin demo button in development (or with `DEMO_MODE=true`). Students and mentors who sign in on the web are pointed to the app; admins are pointed to the web from the app.
 
 ## How the intelligence works
 
@@ -46,6 +65,8 @@ The rules and thresholds are documented in [`docs/PLAN.md` §3](docs/PLAN.md#3-t
 
 ## Scripts
 
+**Server (repo root)**
+
 | Command | Purpose |
 |---|---|
 | `npm run dev` / `build` / `start` | Next.js dev server / production build / serve |
@@ -55,36 +76,57 @@ The rules and thresholds are documented in [`docs/PLAN.md` §3](docs/PLAN.md#3-t
 | `npm run db:generate` | Create a migration from schema changes (drizzle-kit) |
 | `npm run db:migrate` | Apply migrations |
 | `npm run db:seed` | Seed demo data |
-| `npm run db:reset` | Drop all tables, migrate and seed. Safe to run while `dev` is running |
+| `npm run db:reset` / `setup` | Drop all tables, migrate and seed (destructive: dev databases only) |
 | `npm run db:studio` | Browse the database |
+
+**App (`mobile/`)**
+
+| Command | Purpose |
+|---|---|
+| `npx expo start` | Dev server (Expo Go, emulators, web) |
+| `npm run android` / `ios` / `web` | Start straight into a platform |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` | `expo lint` |
+| `npm run export:android` / `export:ios` | Production JS bundles (checks the app compiles for each platform) |
+
+## API
+
+The app uses a versioned REST API under `/api/v1` (JSON, `Authorization: Bearer <token>` from `POST /api/v1/auth/login`). Request and response types live in [`src/lib/api/contracts.ts`](src/lib/api/contracts.ts) and are imported by the app as `@contracts`, so a breaking change fails the app's typecheck. Every route validates its input with Zod and checks the caller's role; mentors can only reach their own students.
 
 ## Stack
 
-Next.js 16 (App Router, React 19, Server Actions, Cache Components / Partial Prerendering) · TypeScript · Tailwind CSS v4 · Radix UI · Recharts · Drizzle ORM + SQLite (libSQL) · Zod · jose (JWT sessions) · bcryptjs · Vitest.
+**Server / admin web:** Next.js 16 (App Router, React 19, Server Actions, Cache Components) · TypeScript · Tailwind CSS v4 · Radix UI · Recharts · Drizzle ORM + **Postgres (Neon)** · Zod · jose (JWT) · bcryptjs · Vitest.
+
+**Mobile app:** React Native 0.88 · Expo SDK 58 · expo-router · TanStack Query · react-native-svg · expo-secure-store · expo-haptics · expo-blur · expo-linear-gradient · lucide-react-native · Geist + Instrument Serif.
 
 ## Project structure
 
 ```
-src/
-  app/            admin/ · student/ · mentor/ · report/ · (auth)/login
-  components/     ui/ (design system) · charts/ · shells/ · brand/
-  features/       one folder per module: curriculum, students, records, tests,
-                  diagnostics, planner, progress, mentor, auth
+src/                Next.js: admin web + API
+  app/              admin/ · report/ · (auth)/login · get-the-app/ · api/v1/
+  components/       ui/ (design system) · charts/ · shells/ · brand/
+  features/         one folder per module: services (shared by web + API), queries, admin UI
   lib/
-    engine/       pure intelligence (+ __tests__)
-    db/           Drizzle schema (per module), client, seed/
-    auth/         session (JWT), DAL (requireUser), permissions
-  proxy.ts        role-based route protection
+    api/            contracts (shared types), http helpers, mappers, read models
+    engine/         pure intelligence (+ __tests__)
+    db/             Drizzle schema (Postgres), client, seed/
+    auth/           session (JWT cookie + bearer), DAL, permissions
+  proxy.ts          admin route protection + CORS for /api/v1
+mobile/             Expo React Native app (students + mentors)
+  src/app/          expo-router screens: login, (student)/…, (mentor)/…
+  src/features/     insights, plan, tests (player), onboarding, mentor sheets
+  src/ui/ charts/ theme/ lib/
 docs/
-  PLAN.md         build plan: 10 modules with checklists
-  PROGRESS.md     change log, status, decisions, pending work
-drizzle/          SQL migrations
+  PLAN.md           build plan: architecture, 10 modules + R1 platform split, checklists
+  PROGRESS.md       change log, status, decisions, pending work
+drizzle/            Postgres migrations
 ```
 
 ## Deploying
 
-- **Database:** set `DATABASE_URL=libsql://<db>.turso.io` and `DATABASE_AUTH_TOKEN` (Turso), then run `npm run db:migrate`. A local `file:` SQLite DB only suits a single long-running server.
-- **Secrets:** `SESSION_SECRET` is required in production.
-- **Demo buttons:** the login screen shows them only in development, or when `DEMO_MODE=true`.
+- **Database:** set `DATABASE_URL` to the Neon **pooled** connection string (`sslmode=require`) and run `npm run db:migrate`.
+- **Server:** deploy the Next.js app (e.g. Vercel). `SESSION_SECRET` is required; the same secret signs admin cookies and app tokens.
+- **App:** set `EXPO_PUBLIC_API_URL` to the deployed HTTPS URL, then build with EAS (`eas build -p android` / `-p ios`) and submit to the stores. Release builds need HTTPS.
+- **Demo buttons:** hidden in production unless `DEMO_MODE=true` (web) / `EXPO_PUBLIC_DEMO=true` (app).
 
 See [`docs/PROGRESS.md`](docs/PROGRESS.md) for what's done, what's pending and known issues.

@@ -50,57 +50,83 @@ The handwritten notes describe a loop with four stages:
 
 ## 2. Architecture
 
+> **Revised 2026-11-28.** Only the admin panel is a website. The student and mentor panels are a **native React Native app** (Expo) that talks to the Next.js server over a REST API. The database moved from SQLite to **Postgres (Neon)**. The earlier PWA approach is retired.
+
+```
+ ┌──────────────────────────────┐        ┌──────────────────────────────────┐
+ │  Pathwise mobile app (Expo)  │        │  Admin web console (Next.js)     │
+ │  React Native · iOS/Android  │        │  /admin/* · cookie session       │
+ │  Student tabs | Mentor tabs  │        └───────────────┬──────────────────┘
+ └──────────────┬───────────────┘                        │ Server Components /
+                │ HTTPS · Bearer JWT                     │ Server Actions
+                ▼                                        ▼
+ ┌─────────────────────────────────────────────────────────────────────────┐
+ │  Next.js server: /api/v1 REST route handlers → feature services        │
+ │  → lib/engine (pure analysis, test & plan generators, alerts)          │
+ └───────────────────────────────────┬─────────────────────────────────────┘
+                                     ▼
+                       Postgres (Neon) via Drizzle ORM
+```
+
 ### 2.1 Stack
 
 | Layer | Choice | Why |
 |---|---|---|
-| Framework | **Next.js 16** (App Router, React 19, Server Components, Server Actions, Cache Components) | One codebase for all three panels; server-first data access. |
-| Language | TypeScript (strict) | |
-| Styling | **Tailwind CSS v4** + CSS variable design tokens | Fast to build, consistent tokens, dark mode. |
-| UI primitives | **Radix UI** (accessible dialogs, menus, tabs, selects…) + custom component kit | Accessibility for free; the look is fully ours. |
-| Icons / charts | lucide-react, Recharts + custom SVG (rings, sparklines) | |
-| Database | **SQLite via libSQL** + **Drizzle ORM** (migrations with drizzle-kit) | Zero-setup local dev (`file:` DB). Production uses Turso (same driver) or a swap to Postgres. |
-| Auth | Email + password (bcrypt), stateless **JWT session cookie** (jose), role-based access (admin / mentor / student) | Simple and secure; no third-party dependency. |
-| Validation | Zod | Shared between forms and Server Actions. |
+| Admin web + API | **Next.js 16** (App Router, React 19, Server Components, Server Actions, Cache Components, route handlers) | Admin console and the mobile API share one server, one set of services and one engine. |
+| Mobile app | **React Native 0.88 + Expo SDK 58**, expo-router (file-based routes), TanStack Query, react-native-svg, expo-secure-store, expo-haptics, expo-blur | Real native app for iOS and Android from one TypeScript codebase; Expo builds store binaries (EAS) without native project upkeep. |
+| Language | TypeScript (strict) on both sides; API types shared through `src/lib/api/contracts.ts` | The app and the server can't drift apart silently. |
+| Styling | Web: **Tailwind CSS v4** + CSS-variable tokens. App: typed token theme (`mobile/src/theme`), light + dark | Same palette, type scale and radii on both. |
+| UI primitives | Web: **Radix UI** + custom kit. App: custom kit (Screen, Card, Sheet, Segmented, Chips, Stepper, Toast…) | Accessibility and a fully custom, premium look. |
+| Icons / charts | lucide-react / lucide-react-native; Recharts (web) and custom SVG charts (app: Ring, Sparkline, LineChart, Radar) | |
+| Database | **Postgres on Neon** + **Drizzle ORM** (`pg` driver, drizzle-kit migrations) | Managed, serverless-friendly Postgres. |
+| Auth | Email + password (bcrypt). Web admin: JWT **cookie**. Mobile: the same JWT as a **Bearer token** (60-day TTL) stored in the device keychain (SecureStore). Roles: admin / mentor / student | One signing key and verifier for both clients. |
+| Validation | Zod in every Server Action and API route | |
 | Tests | Vitest for the analysis engine and generators (pure functions) | |
 
-### 2.2 Three panels, one app
+### 2.2 Three panels, two clients
 
-| Panel | Route | Form factor | Navigation |
+| Panel | Where | Form factor | Navigation |
 |---|---|---|---|
-| Admin | `/admin/*` | Desktop web | Collapsible sidebar, top bar with search |
-| Student | `/student/*` | Mobile-first **PWA** (installable, full-screen) | Bottom tab bar (Home, Tests, Plan, Progress, Me) |
-| Mentor | `/mentor/*` | Mobile-first **PWA** | Bottom tab bar (Home, Students, Alerts, Me) |
+| Admin | Next.js `/admin/*` | Desktop web | Collapsible sidebar, top bar with search |
+| Student | Mobile app, `(student)` route group | **React Native app** (iOS + Android) | Bottom tabs: Home, Insights, Tests, Plan, Progress |
+| Mentor | Mobile app, `(mentor)` route group | **React Native app** (iOS + Android) | Bottom tabs: Today, Students, Alerts, Profile |
 
-The student and mentor "mobile apps" are installable Progressive Web Apps built from the same Next.js codebase. They get home-screen install, a standalone window, safe-area handling and app-style navigation. If App Store/Play Store distribution is needed later, the same routes can be wrapped with Capacitor without rewriting (see Future Scope).
+One app serves both mobile roles: after sign-in it routes by role. The web login accepts admins only, and students or mentors who open the website are pointed to the app (`/get-the-app`). The API rejects admin sign-in from the app.
 
 ### 2.3 Code layout
 
 ```
-src/
+src/                          ← Next.js: admin web + API server
   app/
-    (auth)/login            ← sign-in for all roles
-    admin/…                 ← admin web panel
-    student/…               ← student mobile app
-    mentor/…                ← mentor mobile app
-    manifest.ts             ← PWA manifest
-  components/
-    ui/                     ← design-system primitives (Button, Card, Badge, Sheet…)
-    charts/                 ← Ring, Sparkline, TrendChart, Radar…
-    shells/                 ← AdminShell, MobileShell, BottomNav
-  features/                 ← one folder per module (queries, actions, components)
-    curriculum/  students/  records/  question-bank/  tests/
-    diagnostics/ planner/   progress/ mentor/
+    (auth)/login              ← admin sign-in
+    admin/…                   ← admin web panel
+    report/[studentId]        ← printable report (admin)
+    get-the-app/              ← "use the mobile app" page for students/mentors
+    api/v1/…                  ← REST API for the mobile app (33 route handlers)
+  components/  ui/ · charts/ · shells/
+  features/                   ← per-module services (shared by actions + API), queries, admin UI
   lib/
-    db/                     ← Drizzle schema, client, seed
-    auth/                   ← session, password, guards (Data Access Layer)
-    engine/                 ← PURE analysis logic (unit-tested, no DB/React)
-  proxy.ts                  ← optimistic route protection per role
+    api/                      ← contracts.ts (shared types), http.ts (auth/CORS/errors), mappers, read models
+    db/                       ← Drizzle schema (Postgres), client, seed
+    auth/                     ← JWT session (cookie + bearer), password, DAL
+    engine/                   ← PURE analysis logic (unit-tested, no DB/React)
+  proxy.ts                    ← admin route protection + CORS for /api/v1
+mobile/                       ← Expo React Native app (student + mentor)
+  src/app/                    ← expo-router routes
+    login.tsx · index.tsx
+    (student)/(tabs)/ home · insights · tests · plan · progress
+    (student)/ onboarding · profile · notifications · exams · test/[id]/{index,take,result}
+    (mentor)/(tabs)/  today · students · alerts · me
+    (mentor)/student/[id]
+  src/features/               ← insights, plan, tests (TestPlayer), onboarding (Wizard), mentor (sheets)
+  src/ui/ · src/charts/ · src/theme/
+  src/lib/                    ← api client, auth (SecureStore), TanStack Query hooks
 docs/
   PLAN.md  PROGRESS.md
+drizzle/                      ← Postgres migrations
 ```
 
-**Rule:** `lib/engine` has no knowledge of the DB or React. Feature `queries.ts` load data → engine computes → components render. This keeps the "intelligence" testable and lets us later move it to a background job.
+**Rules:** `lib/engine` knows nothing about the DB or React. Feature **services** load data, call the engine and persist; both Server Actions (admin) and `/api/v1` routes (mobile) call the same services. The mobile app never computes analysis; it renders what the API returns.
 
 ### 2.4 Core data model
 
@@ -198,13 +224,13 @@ Legend: `[A]` admin web · `[S]` student app · `[M]` mentor app · `[E]` engine
 - [x] Design tokens (light + dark), fonts, global styles, motion utilities
 - [x] UI kit: Button, Card, Badge/Pill, Input, Textarea, Select, Label, Tabs, Dialog, Sheet, Dropdown, Tooltip, Avatar, Progress, Skeleton, EmptyState, Stat, Toaster
 - [x] Charts kit: Ring, Sparkline, bar/line wrappers
-- [x] Drizzle + libSQL client, migrations, seed runner, `db:*` scripts
+- [x] Drizzle + Postgres (Neon) client, migrations, seed runner, `db:*` scripts
 - [x] Users table, bcrypt passwords, JWT session cookie, Data Access Layer (`requireUser(role)`)
 - [x] `proxy.ts` role-based route protection with role-aware redirects
 - [x] Login screen (premium, with demo accounts), logout
 - [x] Admin shell (sidebar, top bar, user menu, theme toggle)
-- [x] Mobile shell (app header, bottom tab bar, safe areas) for student and mentor
-- [x] PWA manifest + icons for the mobile apps
+- [x] Mobile shell (app header, bottom tab bar, safe areas) for student and mentor, now in the React Native app
+- [x] App icons, adaptive Android icon and splash for the mobile app
 - **Done when:** all three roles can sign in, land in their own shell, and are blocked from the other panels.
 
 ### M02: Curriculum & Board Blueprint
@@ -324,6 +350,24 @@ Legend: `[A]` admin web · `[S]` student app · `[M]` mentor app · `[E]` engine
 
 ---
 
+### R1: Platform split: native mobile app + admin-only web (2026-11-28)
+**Goal:** the student and mentor panels run as a real React Native app; the web is the admin console only.
+**Depends on:** M01–M10.
+
+- [x] Postgres (Neon) schema and migration (`drizzle/0000_init_postgres.sql`)
+- [x] Feature services extracted from Server Actions so the web and the API share them
+- [x] `/api/v1` REST API: auth, student (home, profile, onboarding, insights, exams, tests, attempts, plan, progress, notifications), mentor (today, roster, student detail, progress, notes, nudges, exams, tests, plan tasks/review/rebuild)
+- [x] Bearer-token auth for the app (same JWT signer, 60-day TTL), role checks, CORS, typed JSON errors
+- [x] Shared API contracts (`src/lib/api/contracts.ts`) imported by the app as `@contracts`
+- [x] Web made admin-only: student/mentor web routes removed; `/get-the-app` for non-admins
+- [x] Expo app: design tokens, fonts (Geist + Instrument Serif), light/dark, UI kit, charts, haptics, toasts, sheets
+- [x] Student: login, onboarding wizard, Home verdict, Insights (overview, subjects, board, SWOT), Tests, Test intro/player/result, Plan, Progress, Exams, Notifications, Profile
+- [x] Mentor: Today, Students (search + filters), Alerts, Student detail (overview, plan, progress, notes) with Nudge / Note / Exam / Test / Add task / Review sheets, Profile
+- [x] Icons, adaptive icon, splash
+- **Done when:** a student and a mentor can do everything from the phone app, and the website only lets admins in.
+
+---
+
 ## 6. Build order & milestones
 
 | Milestone | Modules | Outcome |
@@ -339,14 +383,15 @@ Legend: `[A]` admin web · `[S]` student app · `[M]` mentor app · `[E]` engine
 - [x] Engine/generator logic covered by Vitest
 - [x] Every new screen has loading skeleton, empty state, error handling
 - [x] Mobile screens checked at 390×844; admin at 1440×900; light + dark
-- [x] Server Actions validate input with Zod and re-check the role
+- [x] Server Actions and API routes validate input with Zod and re-check the role
+- [x] Mobile app: `npx tsc --noEmit`, `npx expo lint` and `npx expo export` (Android + iOS bundles) pass
 - [x] `PROGRESS.md` updated (done / pending / notes)
 
 ## 8. Future scope (not in the 10 modules)
 
 - Parent app/portal with read-only progress and weekly digest
-- OTP login via SMS/WhatsApp; push notifications (Web Push)
-- Capacitor wrapper for Play Store / App Store builds
+- OTP login via SMS/WhatsApp; push notifications (Expo Notifications)
+- EAS Build / Submit pipeline for Play Store / App Store releases
 - Subjective answer uploads (photo of written answers) with AI-assisted marking
 - AI-generated explanations and question variants
-- Multi-school tenancy, CSV import of marks, Postgres migration
+- Multi-school tenancy, CSV import of marks
