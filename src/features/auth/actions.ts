@@ -27,6 +27,9 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
   const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
   const ok = user && user.status === "active" && (await verifyPassword(password, user.passwordHash));
   if (!ok) return { error: "That email and password don't match. Try again.", email };
+  if (user.role !== "admin") {
+    return { error: "Students and mentors use the Pathwise mobile app. This web console is for school admins.", email };
+  }
 
   await db.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, user.id));
   await startSession({ id: user.id, role: user.role, name: user.name });

@@ -20,12 +20,15 @@ function secretKey() {
   return new TextEncoder().encode(secret);
 }
 
-export async function signSession(payload: SessionPayload) {
+/** Mobile apps keep users signed in longer than the web console. */
+export const MOBILE_TOKEN_TTL_SEC = 60 * 60 * 24 * 60; // 60 days
+
+export async function signSession(payload: SessionPayload, ttlSec = SESSION_TTL_SEC) {
   return new SignJWT({ role: payload.role, name: payload.name })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(payload.sub)
     .setIssuedAt()
-    .setExpirationTime(`${SESSION_TTL_SEC}s`)
+    .setExpirationTime(`${ttlSec}s`)
     .sign(secretKey());
 }
 
@@ -40,8 +43,9 @@ export async function verifySession(token: string | undefined | null): Promise<S
   }
 }
 
+/** The web console is admin-only; students and mentors use the mobile app. */
 export const ROLE_HOME: Record<Role, string> = {
   admin: "/admin",
-  mentor: "/mentor",
-  student: "/student",
+  mentor: "/get-the-app",
+  student: "/get-the-app",
 };

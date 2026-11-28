@@ -41,8 +41,8 @@ export default function LoginPage() {
             Know where every student stands, <em className="text-ink-muted">and why.</em>
           </h1>
           <p className="mt-4 text-[15px] leading-relaxed text-ink-muted">
-            Personalised diagnostics, board-pattern intelligence and weekly targets for Class 10. Built for
-            students, mentors and schools.
+            Personalised diagnostics, board-pattern intelligence and weekly targets for Class 10. Schools run it
+            here; students and mentors use the mobile app.
           </p>
         </div>
       </section>
@@ -54,9 +54,9 @@ export default function LoginPage() {
           <span className="text-[15px] font-semibold tracking-[-0.02em]">{APP_NAME}</span>
         </div>
         <div className="mx-auto flex w-full max-w-[380px] flex-1 flex-col justify-center py-10 animate-fade-up">
-          <h2 className="text-[28px] font-semibold tracking-[-0.03em]">Welcome back</h2>
+          <h2 className="text-[28px] font-semibold tracking-[-0.03em]">Admin console</h2>
           <p className="mb-8 mt-1.5 text-[15px] text-muted-foreground">
-            Sign in to your student, mentor or admin account.
+            Sign in to manage students, mentors, curriculum and tests.
           </p>
           <Suspense>
             <LoginForm showDemo={showDemo} />

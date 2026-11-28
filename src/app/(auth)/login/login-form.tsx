@@ -2,17 +2,13 @@
 
 import { useActionState, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowRight, Eye, EyeOff, GraduationCap, ShieldCheck, Users } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, ShieldCheck, Smartphone } from "lucide-react";
 import { loginAction, type LoginState } from "@/features/auth/actions";
 import { Button } from "@/components/ui/button";
 import { Field, FormError, Input } from "@/components/ui/form";
 import { cn } from "@/lib/utils";
 
-const DEMO = [
-  { role: "Student", email: "student@demo.school", icon: GraduationCap, hint: "Mobile app" },
-  { role: "Mentor", email: "mentor@demo.school", icon: Users, hint: "Mobile app" },
-  { role: "Admin", email: "admin@demo.school", icon: ShieldCheck, hint: "Web panel" },
-];
+const DEMO = [{ role: "Admin", email: "admin@demo.school", icon: ShieldCheck, hint: "Academic coordinator" }];
 
 export function LoginForm({ showDemo }: { showDemo: boolean }) {
   const params = useSearchParams();
@@ -80,7 +76,7 @@ export function LoginForm({ showDemo }: { showDemo: boolean }) {
             Explore with a demo account
             <div className="h-px flex-1 bg-border" />
           </div>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid gap-2">
             {DEMO.map((d) => (
               <button
                 key={d.role}
@@ -88,20 +84,30 @@ export function LoginForm({ showDemo }: { showDemo: boolean }) {
                 disabled={pending}
                 onClick={() => fillDemo(d.email)}
                 className={cn(
-                  "group flex flex-col items-center gap-1.5 rounded-xl border border-border bg-card px-2 py-3 text-center shadow-xs transition",
+                  "group flex items-center gap-3 rounded-xl border border-border bg-card px-3 py-3 text-left shadow-xs transition",
                   "hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card disabled:opacity-60",
                 )}
               >
                 <span className="grid size-8 place-items-center rounded-lg bg-primary-soft text-primary-soft-foreground transition group-hover:bg-primary group-hover:text-primary-foreground">
                   <d.icon className="size-4" />
                 </span>
-                <span className="text-[13px] font-medium">{d.role}</span>
-                <span className="text-[11px] text-muted-foreground">{d.hint}</span>
+                <span className="flex-1">
+                  <span className="block text-[13px] font-medium">Sign in as demo {d.role}</span>
+                  <span className="block text-[11px] text-muted-foreground">{d.email} · {d.hint}</span>
+                </span>
+                <ArrowRight className="size-4 text-faint-foreground transition group-hover:text-foreground" />
               </button>
             ))}
           </div>
         </div>
       )}
+
+      <div className="mt-6 flex gap-3 rounded-xl border border-dashed border-border px-3.5 py-3 text-[12.5px] text-muted-foreground">
+        <Smartphone className="mt-0.5 size-4 shrink-0" />
+        <span>
+          <span className="font-medium text-foreground">Student or mentor?</span> Sign in on the Pathwise mobile app for iOS and Android.
+        </span>
+      </div>
     </div>
   );
 }
